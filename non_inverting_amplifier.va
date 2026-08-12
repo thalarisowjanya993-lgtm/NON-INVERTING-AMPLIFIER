@@ -1,0 +1,33 @@
+`include "constants.vams"
+`include "disciplines.vams"
+
+module non_inverting_amplifier(in, out, vss, vdd);
+
+    input  in;
+    output out;
+    input  vss;
+    input  vdd;
+
+    electrical in, out, vss, vdd;
+
+    // Amplifier parameters
+    parameter real R1 = 10k;
+    parameter real Rf = 10k;
+
+    parameter real GAIN = 1.0 + (Rf/R1);
+
+    analog begin
+
+        // Non-inverting amplifier equation
+        V(out, vss) <+ GAIN * V(in, vss);
+
+        // Output voltage limiting
+        if (V(out, vss) > V(vdd, vss))
+            V(out, vss) <+ V(vdd, vss);
+
+        if (V(out, vss) < 0)
+            V(out, vss) <+ 0;
+
+    end
+
+endmodule

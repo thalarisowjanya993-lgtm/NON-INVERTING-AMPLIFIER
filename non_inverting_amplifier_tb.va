@@ -1,0 +1,83 @@
+`timescale 1ns/1ps
+
+`include "constants.vams"
+`include "disciplines.vams"
+
+module non_inverting_amplifier_tb;
+
+    electrical vin;
+    electrical vout;
+    electrical vss;
+    electrical vdd;
+
+    real input_voltage;
+
+    // Power supplies
+    VDC #(
+        .dc(0.0)
+    ) ground_source (
+        .p(vss)
+    );
+
+    VDC #(
+        .dc(5.0)
+    ) supply_source (
+        .p(vdd),
+        .n(vss)
+    );
+
+    // Input voltage source
+    VDC #(
+        .dc(0.0)
+    ) input_source (
+        .p(vin),
+        .n(vss)
+    );
+
+    // Device under test
+    non_inverting_amplifier #(
+        .R1(10k),
+        .Rf(10k)
+    ) dut (
+        .in(vin),
+        .out(vout),
+        .vss(vss),
+        .vdd(vdd)
+    );
+
+    initial begin
+
+        $display("======================================");
+        $display("   NON-INVERTING AMPLIFIER TESTBENCH  ");
+        $display("======================================");
+
+        input_voltage = 0.0;
+
+        #100;
+
+        input_voltage = 0.5;
+        #100;
+
+        input_voltage = 1.0;
+        #100;
+
+        input_voltage = 1.5;
+        #100;
+
+        input_voltage = 2.0;
+        #100;
+
+        $display("======================================");
+        $display("       SIMULATION COMPLETED            ");
+        $display("======================================");
+
+        $finish;
+
+    end
+
+    // Apply input voltage
+    analog begin
+        V(vin, vss) <+ input_voltage;
+    end
+
+endmodule
